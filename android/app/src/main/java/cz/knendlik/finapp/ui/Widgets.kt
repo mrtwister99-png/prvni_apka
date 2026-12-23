@@ -94,10 +94,11 @@ fun Marker(kind: PocketKind, color: Color, size: Dp = 13.dp, outline: Color = Co
                 }
                 path.close()
                 drawPath(path, color)
+                drawPath(path, outline, style = Stroke(width = 0.3.dp.toPx()))
             }
             PocketKind.ACCOUNT -> {
                 drawCircle(color, radius = w / 2f * 0.9f)
-                drawCircle(outline, radius = w / 2f * 0.9f, style = Stroke(width = 0.6f))
+                drawCircle(outline, radius = w / 2f * 0.9f, style = Stroke(width = 0.3.dp.toPx()))
             }
             PocketKind.DEBTOR -> {
                 val path = Path().apply {
@@ -107,6 +108,7 @@ fun Marker(kind: PocketKind, color: Color, size: Dp = 13.dp, outline: Color = Co
                     close()
                 }
                 drawPath(path, color)
+                drawPath(path, outline, style = Stroke(width = 0.3.dp.toPx()))
             }
             PocketKind.GOAL -> {
                 drawRoundRect(
@@ -115,8 +117,26 @@ fun Marker(kind: PocketKind, color: Color, size: Dp = 13.dp, outline: Color = Co
                     size = Size(w * 0.88f, h * 0.88f),
                     cornerRadius = CornerRadius(w * 0.12f),
                 )
+                drawRoundRect(
+                    color = outline,
+                    topLeft = Offset(w * 0.06f, h * 0.06f),
+                    size = Size(w * 0.88f, h * 0.88f),
+                    cornerRadius = CornerRadius(w * 0.12f),
+                    style = Stroke(width = 0.3.dp.toPx()),
+                )
             }
         }
+    }
+}
+
+/** Přepínač kategorie ve tvaru značky; vypnutý je vybledlý. */
+@Composable
+fun CategoryToggle(kind: PocketKind, color: Color, active: Boolean, size: Dp, onClick: () -> Unit) {
+    Box(
+        Modifier.size(size + 8.dp).clip(RoundedCornerShape(10.dp)).clickable { onClick() },
+        contentAlignment = Alignment.Center,
+    ) {
+        Marker(kind, if (active) color else color.copy(alpha = 0.22f), size)
     }
 }
 

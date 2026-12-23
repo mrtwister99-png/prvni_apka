@@ -131,18 +131,11 @@ fun PocketsScreen(
         ) {
             categories(kind).forEachIndexed { index, c ->
                 val active = index in activeCats
-                Box(
-                    Modifier
-                        .padding(end = 12.dp)
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .background(if (active) c else c.copy(alpha = 0.2f))
-                        .border(2.dp, c, CircleShape)
-                        .clickable {
-                            val next = if (active) activeCats - index else activeCats + index
-                            activeCats = if (next.isEmpty()) setOf(0, 1, 2) else next
-                        },
-                )
+                CategoryToggle(kind, c, active, 32.dp) {
+                    val next = if (active) activeCats - index else activeCats + index
+                    activeCats = if (next.isEmpty()) setOf(0, 1, 2) else next
+                }
+                Spacer(Modifier.width(8.dp))
             }
             Spacer(Modifier.weight(1f))
             Box(

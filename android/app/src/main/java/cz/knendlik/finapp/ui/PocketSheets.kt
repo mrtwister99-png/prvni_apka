@@ -130,17 +130,7 @@ fun PocketFormSheet(
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     categories(kind).forEachIndexed { index, c ->
                         val active = index == category
-                        Box(
-                            Modifier
-                                .size(42.dp)
-                                .clip(CircleShape)
-                                .background(if (active) c else c.copy(alpha = 0.22f))
-                                .border(3.dp, c, CircleShape)
-                                .clickable { category = index },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Marker(kind, if (active) Color.White else c, 18.dp)
-                        }
+                        CategoryToggle(kind, c, active, 36.dp) { category = index }
                     }
                 }
             }

@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -113,12 +114,15 @@ fun BottomBar(
                 Group.Right -> Alignment.TopEnd
                 else -> Alignment.TopCenter
             }
-            val popupHeight = items.size * 44 + (items.size - 1) * 6 + 16
             Column(
                 Modifier
                     .align(align)
+                    // Nabídka nesmí zvětšit lištu: hlásí nulovou výšku a kreslí se nad ni.
+                    .layout { measurable, constraints ->
+                        val popup = measurable.measure(constraints)
+                        layout(popup.width, 0) { popup.place(0, -popup.height - 6.dp.roundToPx()) }
+                    }
                     .padding(horizontal = 10.dp)
-                    .offset(y = (-(popupHeight + 6)).dp)
                     .width(178.dp)
                     .clip(RoundedCornerShape(18.dp))
                     .background(pal.menu)
@@ -139,7 +143,7 @@ fun BottomBar(
                             .padding(horizontal = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        ScreenGlyph(item, if (active) c else iconTint, 20.dp, dark)
+                        IconRes(screenIconRes(item, dark), iconTint, 24.dp)
                         Box(Modifier.width(10.dp))
                         Text(
                             item.title,
@@ -147,7 +151,10 @@ fun BottomBar(
                             fontWeight = if (active) FontWeight.Black else FontWeight.Bold,
                             color = if (dark) Color.White else Color(0xFF374151),
                             maxLines = 1,
+                            modifier = Modifier.weight(1f),
                         )
+                        // Značka sekce (hvězda, kolečko, trojúhelník, čtverec) vpravo.
+                        item.pocketKind()?.let { Marker(it, c, 12.dp) }
                     }
                 }
             }
