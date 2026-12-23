@@ -321,17 +321,3 @@ private fun ClosingRow(c: Closing, pal: Palette, onDelete: () -> Unit) {
         }
     }
 }
-
-@Composable
-fun PlaceholderScreen(screen: Screen, pal: Palette, dark: Boolean) {
-    val accent = screen.color(dark)
-    Column(Modifier.fillMaxSize().padding(12.dp)) {
-        AppCard(accent, pal) {
-            Column {
-                Heading(screen.title, accent, pal.text, 22.sp)
-                Spacer(Modifier.height(10.dp))
-                Text("Tahle část ještě není hotová.", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = pal.sub)
-            }
-        }
-    }
-}

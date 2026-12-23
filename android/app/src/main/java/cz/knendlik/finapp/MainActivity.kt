@@ -218,7 +218,11 @@ fun KnendlikApp(store: Store, backup: Backup) {
                                 // Klepnutí = nová poznámka, podržení = nový úkol.
                                 noteDialog = NoteDialog.New(if (expense) NoteKind.TASK else NoteKind.NOTE)
                             }
-                            else -> store.message("Přidávání na téhle stránce ještě není hotové.")
+                            Screen.Stats -> {
+                                addExpense = expense
+                                addSheet = true
+                            }
+                            Screen.Nastaveni -> store.message("Přidávat záznamy můžeš na Home nebo v peněžních sekcích.")
                         }
                     },
                     modifier = Modifier.navigationBarsPadding(),
