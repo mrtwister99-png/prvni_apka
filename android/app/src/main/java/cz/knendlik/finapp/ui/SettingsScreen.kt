@@ -82,7 +82,10 @@ fun SettingsScreen(
     val accent = Screen.Nastaveni.color(dark)
     val folderName = remember(tick) { backup.folderName() }
     val count = remember(tick) { backup.backupFiles().size }
-    val trash = remember(tick) { runCatching { store.core.trash() }.getOrNull().orEmpty() }
+    val trash = remember(tick, store.stockOpen) {
+        runCatching { store.core.trash() }.getOrNull().orEmpty()
+            .filter { store.stockOpen || it.kind != TrashKind.STOCK_MOVE }
+    }
     val closings = remember(tick) { runCatching { store.core.closings() }.getOrNull().orEmpty() }
     var confirmEmpty by remember { mutableStateOf(false) }
     var closingToDelete by remember { mutableStateOf<Closing?>(null) }
@@ -186,7 +189,7 @@ fun SettingsScreen(
                     Text("Zatím žádná uzávěrka.", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = pal.sub)
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        closings.forEach { c -> ClosingRow(c, pal) { closingToDelete = c } }
+                        closings.forEach { c -> ClosingRow(c, store.stockOpen, pal) { closingToDelete = c } }
                     }
                 }
             }
@@ -288,7 +291,7 @@ private fun TrashRow(item: TrashItem, pal: Palette, onRestore: () -> Unit) {
 }
 
 @Composable
-private fun ClosingRow(c: Closing, pal: Palette, onDelete: () -> Unit) {
+private fun ClosingRow(c: Closing, showStock: Boolean, pal: Palette, onDelete: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -304,7 +307,8 @@ private fun ClosingRow(c: Closing, pal: Palette, onDelete: () -> Unit) {
                 fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = pal.text, maxLines = 1,
             )
             Text(
-                "Příjmy +${Fmt.kc(c.income)} · Výdaje -${Fmt.kc(c.expense)} · Sklad ${Fmt.kc(c.stockValue)}",
+                "Příjmy +${Fmt.kc(c.income)} · Výdaje -${Fmt.kc(c.expense)}" +
+                    if (showStock) " · Sklad ${Fmt.kc(c.stockValue)}" else "",
                 fontSize = 11.sp, color = pal.sub,
             )
             Text("Uloženo: ${Fmt.dateTime(c.savedAt)}", fontSize = 11.sp, color = pal.sub)

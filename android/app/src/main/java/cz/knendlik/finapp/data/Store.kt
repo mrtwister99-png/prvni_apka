@@ -45,6 +45,37 @@ class Store(val core: Finapp) {
     var locked by mutableStateOf(false)
         private set
 
+    /** Sklad je skrytý, dokud se neodemkne třemi kroky; po zamčení nebo zavření appky se schová. */
+    var stockOpen by mutableStateOf(false)
+        private set
+
+    /** Po odemčení má Hotovost jednou sjet dolů ke skladu. */
+    var revealStock by mutableStateOf(false)
+
+    private var stockStep = 0
+
+    /** 1. krok: koláč ve statistice. */
+    fun stockStepPie() {
+        if (stockStep == 0) stockStep = 1
+    }
+
+    /** 2. krok: nová poznámka „jedna“ s detailem „dva“ (nebo 1 a 2). */
+    fun stockStepNote(title: String, detail: String) {
+        val titleOk = title.trim().lowercase() in listOf("jedna", "1")
+        val detailOk = detail.trim().lowercase() in listOf("dva", "2")
+        if (stockStep == 1 && titleOk && detailOk) stockStep = 2
+    }
+
+    /** 3. krok: velké + v Nastavení. Vrací `true`, když se sklad právě otevřel. */
+    fun stockStepPlus(): Boolean {
+        if (stockStep != 2) return false
+        stockStep = 0
+        stockOpen = true
+        revealStock = true
+        screen = Screen.Hotovost
+        return true
+    }
+
     /** Zpráva pro uživatele (toast). */
     var onMessage: ((String) -> Unit)? = null
 
@@ -91,6 +122,8 @@ class Store(val core: Finapp) {
 
     fun lock() {
         locked = true
+        stockOpen = false
+        stockStep = 0
     }
 
     fun unlock() {

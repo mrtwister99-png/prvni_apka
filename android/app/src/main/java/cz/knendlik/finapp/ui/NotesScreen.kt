@@ -345,6 +345,7 @@ private fun NoteEditorSheet(
                             }
                         }
                         if (res != null) {
+                            if (existing == null && kind == NoteKind.NOTE) store.stockStepNote(title, detail)
                             store.message(if (existing == null) "Uloženo." else "Změny uloženy.")
                             onDismiss()
                         }

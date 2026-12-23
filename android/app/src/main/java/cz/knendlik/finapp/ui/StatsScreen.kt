@@ -75,7 +75,10 @@ fun StatsScreen(store: Store, pal: Palette, dark: Boolean) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             ChartChip("Sloupy", !pie, accent, pal) { pie = false }
             Spacer(Modifier.width(8.dp))
-            ChartChip("Koláč", pie, accent, pal) { pie = true }
+            ChartChip("Koláč", pie, accent, pal) {
+                pie = true
+                store.stockStepPie()
+            }
             Spacer(Modifier.weight(1f))
             Box(
                 Modifier

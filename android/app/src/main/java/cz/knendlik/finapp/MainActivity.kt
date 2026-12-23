@@ -222,7 +222,10 @@ fun KnendlikApp(store: Store, backup: Backup) {
                                 addExpense = expense
                                 addSheet = true
                             }
-                            Screen.Nastaveni -> store.message("Přidávat záznamy můžeš na Home nebo v peněžních sekcích.")
+                            Screen.Nastaveni -> store.message(
+                                if (store.stockStepPlus()) "Sklad odemčen."
+                                else "Přidávat záznamy můžeš na Home nebo v peněžních sekcích.",
+                            )
                         }
                     },
                     modifier = Modifier.navigationBarsPadding(),

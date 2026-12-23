@@ -18,6 +18,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -112,8 +114,19 @@ fun HotovostScreen(
         runCatching { store.core.stockHistory() }.getOrNull().orEmpty()
     }
 
+    val scroll = rememberScrollState()
+    LaunchedEffect(store.revealStock) {
+        if (store.revealStock) {
+            // Počkej, až se karta skladu rozloží, ať je kam sjet.
+            withFrameNanos { }
+            withFrameNanos { }
+            scroll.animateScrollTo(scroll.maxValue)
+            store.revealStock = false
+        }
+    }
+
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
+        Modifier.fillMaxSize().verticalScroll(scroll).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         // Celková hotovost
@@ -204,8 +217,8 @@ fun HotovostScreen(
             }
         }
 
-        // Sklad
-        AppCard(accent, pal) {
+        // Sklad (skrytý, dokud se neodemkne)
+        if (store.stockOpen) AppCard(accent, pal) {
             Column {
                 Heading("Sklad", accent, pal.text, 22.sp)
                 Spacer(Modifier.height(8.dp))
