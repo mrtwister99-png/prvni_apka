@@ -16,9 +16,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import cz.knendlik.finapp.R
 import cz.knendlik.finapp.data.Fmt
 import cz.knendlik.finapp.data.Store
 import kotlinx.coroutines.delay
@@ -70,12 +68,14 @@ fun Header(
                 Modifier.size(54.dp).clip(RoundedCornerShape(15.dp)).background(accent),
                 contentAlignment = Alignment.Center,
             ) {
-                ScreenGlyph(screen, Color.White, 30.dp, dark, white = true)
+                ScreenGlyph(screen, Color.White, 32.dp, dark, white = true, tint = dark)
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Heading(screen.title, accent, if (dark) Color.White else Color(0xFF111827), 26.sp)
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconRes(R.drawable.kalendarposledni, iconColor, 15.dp)
+                    Spacer(Modifier.width(5.dp))
                     Text(Fmt.date(now), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = pal.sub)
                     Spacer(Modifier.width(12.dp))
                     Text(clock, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = pal.sub)
@@ -108,11 +108,10 @@ fun Header(
                         .clickable { onLock() },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(
-                        Icons.Default.Lock,
-                        contentDescription = if (locked) "Odemknout" else "Zamknout",
-                        tint = if (locked) AppColors.expense else iconColor,
-                        modifier = Modifier.size(22.dp),
+                    IconRes(
+                        if (locked) R.drawable.lock_finish_transparent else R.drawable.unlock_finish_transparent,
+                        if (locked) AppColors.expense else iconColor,
+                        26.dp,
                     )
                 }
             }

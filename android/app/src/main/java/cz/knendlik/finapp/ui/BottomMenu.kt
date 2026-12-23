@@ -26,10 +26,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import cz.knendlik.finapp.R
 import cz.knendlik.finapp.data.Group
 import cz.knendlik.finapp.data.Screen
 import cz.knendlik.finapp.data.Store
-import uniffi.finapp_core.PocketKind
 
 /**
  * Spodní menu podle staré appky: Home, levá skupina, prostřední skupina, velké +, pravá skupina.
@@ -69,7 +69,8 @@ fun BottomBar(
                     onClick = { store.go(Screen.Home); onGroup(null) },
                     accent = accent, inactiveBg = inactiveBg, activeBorder = activeBorder,
                 ) {
-                    ScreenGlyph(Screen.Home, if (screen == Screen.Home && !dark) Color.White else iconTint, 27.dp, dark, white = true)
+                    val homeIcon = if (dark) R.drawable.homedark else if (screen == Screen.Home) R.drawable.home_finish2 else R.drawable.home_finish
+                    IconRes(homeIcon, if (screen == Screen.Home && !dark) null else iconTint, 30.dp)
                 }
 
                 // Levá skupina
@@ -90,7 +91,11 @@ fun BottomBar(
                             .combinedClickable(onClick = { onPlus(false) }, onLongClick = { onPlus(true) }),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text("+", color = Color.White, fontSize = 40.sp, fontWeight = FontWeight.Normal)
+                        if (screen == Screen.Nastaveni) {
+                            IconRes(R.drawable.loyo123, null, 56.dp)
+                        } else {
+                            IconRes(R.drawable.plustlacitko_finish, iconTint, 48.dp)
+                        }
                     }
                 }
 
@@ -171,13 +176,10 @@ private fun GroupButton(
         activeBorder = activeBorder,
         onClick = { onGroup(if (openGroup == group) null else group) },
     ) {
-        if (inGroup && screen.pocketKind() == null) {
-            ScreenGlyph(screen, iconTint, 26.dp, dark)
-        } else if (inGroup) {
-            val kind = screen.pocketKind() ?: PocketKind.CASH
-            Marker(kind, if (dark) Color.White else Color.White, 22.dp)
+        if (inGroup) {
+            IconRes(screenIconRes(screen, dark), iconTint, 30.dp)
         } else {
-            GroupGlyph(group, iconTint, 25.dp)
+            GroupGlyph(group, iconTint, 27.dp)
         }
     }
 }
